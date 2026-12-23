@@ -6,3 +6,4 @@ Personal site of Benjamin Gondzur, built with [Zola](https://www.getzola.org/) *
 - `deploy/publish.sh`: build and rsync `public/` to `~/docker/caddy/sites/ben`, which Caddy serves at https://ben.gondzur.net
 
 Content lives in `content/` (`blog/`, `projects/`, `about/`); templates in `templates/`; styles in `sass/main.scss`.
+- `deploy/pixelate.py [WIDTH]`: regenerate the pixel-art homepage banner (`static/banner-pixel.png`) from `static/banner.jpg` (default 200 px wide; smaller = chunkier)
