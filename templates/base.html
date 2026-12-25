@@ -35,33 +35,32 @@
     {% endblock extra_head %}
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.1/jquery.min.js"></script>
     <script>
-        window.onload = function(){
-            var today = new Date();
-            var yy = String(today.getFullYear()).substring(2,4);
-            var mm = String(today.getMonth() + 1).padStart(2, '0');
-            var dd = String(today.getDate()).padStart(2, '0');
-            
-            var lin = "https://apod.nasa.gov/apod/calendar/S_"+yy+mm+dd+".jpg";
-            var img = new Image();
-            img.src = lin;
-            var date = mm+"/"+dd+"/"+yy;
-            //////////// RANDOMIZERS /////////////
-            // yy = Math.floor(Math.random() * yy);
-            // mm = Math.floor(Math.random() * mm);
-            // dd = Math.floor(Math.random() * dd);
-            //////////////////////////////////////
-
-            
-            /////////// LINKERS /////////////////
-            // img.onclick = function() {
-                // window.open(lin,'_blank');
-                // };
-            
-            
-                document.getElementById("nasa").innerHTML += '<img src="'+lin+'"></img>';
-                document.getElementById("nasa").innerHTML += "<br>";
-                document.getElementById("nasa").innerHTML += date;
-        };
+        // Footer APOD widget. NASA's page can't be read from the browser, so cron runs
+        // deploy/apod.py on the server hourly and it writes /apod.json for this to read.
+        document.addEventListener("DOMContentLoaded", function () {
+            var box = document.getElementById("nasa");
+            if (!box || !window.fetch) return;
+            fetch("{{ get_url(path='apod.json', trailing_slash=false) }}", { cache: "no-cache" })
+                .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+                .then(function (a) {
+                    var d = a.date.split("-");  // YYYY-MM-DD -> MM/DD/YY, as before
+                    var link = document.createElement("a");
+                    link.href = a.url; link.target = "_blank"; link.rel = "noopener";
+                    link.title = a.title;
+                    if (a.media_type === "image") {
+                        var img = document.createElement("img");
+                        img.src = a.image; img.alt = a.alt || a.title;
+                        img.className = "apod-thumb"; img.loading = "lazy";
+                        link.appendChild(img);
+                    } else {
+                        link.textContent = "Today's APOD is a video: " + a.title;
+                    }
+                    box.appendChild(link);
+                    box.appendChild(document.createElement("br"));
+                    box.appendChild(document.createTextNode(d[1] + "/" + d[2] + "/" + d[0].slice(2)));
+                })
+                .catch(function () {});  // no apod.json yet: the widget just stays empty
+        });
         </script>
 </head>
 <body>
@@ -95,7 +94,7 @@
             </div>
             <div class="article-info">
                 <div id="nasa"></div>
-                <i><a href="https://apod.nasa.gov/apod/astropix.html" target="_blank">Astronomy Picture of the Day</a></i>
+                <i><a href="https://science.nasa.gov/apod/" target="_blank" rel="noopener">Astronomy Picture of the Day</a></i>
             </div>
         </p>
         <div class="little-mono">

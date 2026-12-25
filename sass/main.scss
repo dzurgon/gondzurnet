@@ -689,3 +689,10 @@ footer {
         max-width: none;
     }
 }
+
+/* Footer APOD thumbnail: square crop, like the old apod.nasa.gov calendar thumbnails */
+.apod-thumb {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+}

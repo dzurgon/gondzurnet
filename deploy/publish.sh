@@ -9,5 +9,6 @@ ZOLA="${ZOLA:-zola}"
 cd "$ROOT"
 "$ZOLA" build
 mkdir -p "$DEST"
-rsync -a --delete-after "$ROOT/public/" "$DEST/"
+# apod.json is written hourly by deploy/apod.py (cron), not by the build: keep it
+rsync -a --delete-after --exclude=/apod.json "$ROOT/public/" "$DEST/"
 echo "[ben.gondzur.net] published $ROOT/public -> $DEST"
