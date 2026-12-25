@@ -4,8 +4,8 @@
 {% block content %}
 <main id="main" class="index" tabindex="-1">
     <section>
-        {# Pixel-art banner: static/banner-pixel.png is made by deploy/pixelate.py from static/banner.jpg #}
-        <img src="{{ get_url(path='banner-pixel.png', cachebust=true) }}" class="index-banner" alt="Ben by the ocean, beside a wrought-iron railing."/>
+        {% set banner = resize_image(path="/static/banner.jpg", width=2000, op="fit_width") %}
+        <img src="{{ banner.url }}" class="index-banner" alt="Ben by the ocean, beside a wrought-iron railing."/>
         <div class="article-info">
             <i>{{ config.description }}</i>
         </div>
